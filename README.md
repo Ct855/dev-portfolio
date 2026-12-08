@@ -8,7 +8,7 @@
 |---|---|---|---|
 | [`uav-platform/`](uav-platform/) | **无人机维修保养与健康管理平台** | Vue 3 · Vite · Element Plus · Spring Boot 3 · OpenFeign · MySQL 8 · Nginx · Docker Compose | 7 微服务一实例七库 + 12 个前端路由；Nginx `auth_request` + 自实现 HS256 JWT 统一鉴权；工单/备件/成本/飞行时长跨服务闭环 |
 | [`unity-copilot/`](unity-copilot/) | **Unity Copilot（本地多模态 AI Agent）** | Python (`http.server`) · 原生 HTML/CSS/JS · OpenAI 兼容多模态 API · Windows GDI · C# Editor · PyInstaller | 零第三方 Web 框架打包 ~15MB 单文件桌面工具；Unity Editor 状态桥接 + 窗口截图；事件触发、设计档案去重与 `Ctrl+K` Diff 安全改写 |
-| [`craft-spire/`](craft-spire/) | **铸融工匠 FN（2D 卡牌合成游戏）** | Godot 4.6.3 · GDScript · GLSL Shaders · Python 工具链 | 完整 Rougelike 卡牌构筑与材料熔铸玩法；包含 14 层地图路由、宝物/淬炼/熔合系统、音频管线及完整设计规格文档 |
+| [`craft-spire/`](craft-spire/) | **铸融工匠 FN（2D 卡牌合成游戏）** | Godot 4.6.3 · GDScript · GLSL Shaders · Python 工具链 | 完整 Roguelike 卡牌构筑与材料熔铸玩法；包含 14 层地图路由、宝物/淬炼/熔合系统、音频管线及完整设计规格文档 |
 | [`unity-rpg/`](unity-rpg/) | **2D 动作 RPG 游戏原型** | Unity 2022.3 LTS · C# | 角色战斗状态机、分身/投剑多技能系统、敌人骨骼动画事件与视差背景原型 |
 
 ---
