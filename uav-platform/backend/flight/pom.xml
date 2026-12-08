@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.uav</groupId>
+        <artifactId>uav-platform</artifactId>
+        <version>1.0.0</version>
+    </parent>
+    <artifactId>flight</artifactId>
+    <name>uav-flight-service</name>
+    <description>飞行数据微服务：飞行记录提交与审核自动累计（UC02）</description>
+    <build>
+        <finalName>flight</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

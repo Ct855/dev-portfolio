@@ -1,0 +1,5 @@
+# 后端构建上下文忽略（构建上下文 = backend/）
+**/target/
+*.log
+.idea/
+*.iml

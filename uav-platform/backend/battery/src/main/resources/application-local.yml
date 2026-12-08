@@ -1,0 +1,10 @@
+# 本地演示 profile（免 MySQL）：java -jar battery.jar --spring.profiles.active=local
+spring:
+  datasource:
+    url: jdbc:h2:mem:uav_battery;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update

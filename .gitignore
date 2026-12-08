@@ -1,0 +1,39 @@
+# OS & IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.vs/
+*.iml
+
+# Python / Unity Copilot
+__pycache__/
+*.py[cod]
+.build-venv/
+unity-copilot/config.json
+unity-copilot/data/
+unity-copilot/build/
+unity-copilot/dist/
+
+# Java / Node (uav-platform)
+target/
+node_modules/
+dist/
+_tmp/
+*.log
+
+# Godot (craft-spire)
+.godot/
+craft-spire/build/
+
+# Unity (unity-rpg)
+unity-rpg/[Ll]ibrary/
+unity-rpg/[Tt]emp/
+unity-rpg/[Oo]bj/
+unity-rpg/[Bb]uild/
+unity-rpg/[Bb]uilds/
+unity-rpg/[Ll]ogs/
+unity-rpg/[Uu]serSettings/
+unity-rpg/*.csproj
+unity-rpg/*.sln
+unity-rpg/.unity-copilot/

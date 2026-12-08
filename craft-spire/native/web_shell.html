@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="description" content="在浏览器里游玩铸融工匠。摆放招式与材料，熔铸新牌，挑战炉心守卫。">
+	<meta name="theme-color" content="#171a1e">
+	<title>$GODOT_PROJECT_NAME</title>
+	$GODOT_HEAD_INCLUDE
+	<style>
+		:root { color-scheme: dark; color: #f4e8d7; background: #171a1e; }
+		body { margin: 0; overflow: hidden; font: 1rem system-ui, sans-serif; }
+		canvas { display: block; outline: 0; touch-action: none; }
+		#loading {
+			position: fixed; inset: 0; display: grid; place-content: center;
+			padding: 1.5rem; text-align: center; background: #171a1e;
+		}
+		#loading[hidden] { display: none; }
+		h1 { margin: 0; color: #edbb82; font-size: clamp(2rem, 7vw, 3.5rem); }
+		p { margin: 1rem 0; }
+		progress { width: min(78vw, 24rem); height: .6rem; accent-color: #edbb82; }
+		button { justify-self: center; margin-top: .6rem; padding: .55rem 1rem; font: inherit; cursor: pointer; }
+	</style>
+</head>
+<body>
+	<canvas id="canvas" aria-label="$GODOT_PROJECT_NAME" tabindex="0">此浏览器无法显示游戏画面。</canvas>
+	<main id="loading">
+		<h1>$GODOT_PROJECT_NAME</h1>
+		<p id="message" role="status">正在载入游戏…</p>
+		<progress id="progress" max="1" aria-label="加载进度"></progress>
+		<button id="retry" type="button" hidden>重新加载</button>
+		<noscript>需要启用 JavaScript 才能运行游戏。</noscript>
+	</main>
+	<!-- COMPRESSED_ASSETS -->
+	<script src="$GODOT_URL"></script>
+	<script>
+		const config = $GODOT_CONFIG;
+		const loading = document.getElementById("loading");
+		const message = document.getElementById("message");
+		const progress = document.getElementById("progress");
+		const retry = document.getElementById("retry");
+		retry.addEventListener("click", () => location.reload());
+
+		async function play() {
+			if (typeof Engine === "undefined") {
+				throw new Error("游戏资源加载失败。请检查网络后重试。");
+			}
+			if (Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED }).length) {
+				throw new Error("此浏览器环境无法运行游戏。请在启用 WebGL 2 的浏览器中打开。");
+			}
+			const engine = new Engine(config);
+			await engine.startGame({
+				onProgress(current, total) {
+					if (total > 0) {
+						progress.value = Math.min(1, current / total);
+					}
+				},
+			});
+			loading.hidden = true;
+			document.getElementById("canvas").focus();
+		}
+
+		play().catch((error) => {
+			console.error(error);
+			message.textContent = error?.message?.startsWith("此浏览器") ? error.message : "游戏加载失败。请检查网络后重试。";
+			progress.hidden = true;
+			retry.hidden = false;
+		});
+	</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+server:
+  error:
+    include-message: always
+  port: 8106
+  servlet:
+    context-path: /cost
+
+spring:
+  application:
+    name: uav-cost-service
+  datasource:
+    url: jdbc:mysql://${DB_HOST:mysql}:${DB_PORT:3306}/uav_cost?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8
+    username: ${DB_USER:uav}
+    password: ${DB_PASS:uav123}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 5000
+            read-timeout: 15000
+
+remote:
+  maintenance: ${MAINT_URL:http://maintenance:8103/maintenance}
+  archive: ${ARCHIVE_URL:http://archive:8101/archive}
+  battery: ${BATTERY_URL:http://battery:8104/battery}
+
+logging:
+  level:
+    com.uav: INFO

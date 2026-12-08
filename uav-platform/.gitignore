@@ -1,0 +1,8 @@
+target/
+logs/
+*.log
+.tmp/
+.idea/
+*.iml
+node_modules/
+dist/

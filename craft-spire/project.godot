@@ -1,0 +1,29 @@
+config_version=5
+
+[application]
+
+config/name="铸融工匠"
+config/version="1.8.9"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+run/main_scene="res://native/main.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Craft Spire"
+
+[display]
+
+window/size/mode=3
+window/size/viewport_width=1360
+window/size/viewport_height=840
+window/size/window_width_override=1360
+window/size/window_height_override=840
+window/size/min_width=880
+window/size/min_height=550
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.073, 0.083, 0.086, 1)
+textures/default_filters/use_nearest_mipmap_filter=false

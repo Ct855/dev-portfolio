@@ -1,0 +1,28 @@
+server:
+  error:
+    include-message: always
+  port: 8107
+  servlet:
+    context-path: /auth
+
+spring:
+  application:
+    name: uav-auth-service
+  datasource:
+    url: jdbc:mysql://${DB_HOST:mysql}:${DB_PORT:3306}/uav_auth?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8
+    username: ${DB_USER:uav}
+    password: ${DB_PASS:uav123}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+# JWT 配置（生产环境请通过环境变量覆盖 JWT_SECRET）
+jwt:
+  secret: ${JWT_SECRET:uav-platform-jwt-secret-key-2026-change-me-in-production}
+  ttl-minutes: ${JWT_TTL:480}
+
+logging:
+  level:
+    com.uav: INFO

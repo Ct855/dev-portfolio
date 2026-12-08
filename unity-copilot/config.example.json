@@ -1,0 +1,29 @@
+{
+  "project": "D:\\path\\to\\your\\UnityProject",
+  "editor_exe": "",
+  "auto_launch_unity": true,
+  "onboarded": false,
+  "ai": {
+    "base_url": "https://api.deepseek.com",
+    "api_key": "YOUR_API_KEY_HERE",
+    "model": "deepseek-flash",
+    "vision_model": "",
+    "vision_enabled": true,
+    "temperature": 0.4,
+    "max_tokens": 1200,
+    "stream": true,
+    "thinking": "auto"
+  },
+  "capture": {
+    "mode": "window",
+    "interval_s": 30,
+    "max_edge": 1280,
+    "quality": 78
+  },
+  "triggers": {
+    "auto": true,
+    "on_script_save": true,
+    "on_play_start": true,
+    "on_compile_error": true
+  }
+}

@@ -1,0 +1,153 @@
+name: uav-platform
+
+services:
+  # ======================= MySQL（一实例六库，每微服务独占一库） =======================
+  mysql:
+    image: mysql:8.0
+    container_name: uav-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_USER: uav
+      MYSQL_PASSWORD: uav123
+      MYSQL_DATABASE: uav_archive
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - ../db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -proot123 --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  # ======================= 6 个微服务（同一镜像，独立容器/端口/数据库） =======================
+  archive:
+    image: uav-backend:1.0.0
+    build:
+      context: ../backend
+    container_name: uav-archive
+    command: ["java", "-jar", "/app/archive.jar"]
+    environment:
+      DB_HOST: mysql
+      DB_USER: uav
+      DB_PASS: uav123
+    ports: ["8101:8101"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  flight:
+    image: uav-backend:1.0.0
+    build:
+      context: ../backend
+    container_name: uav-flight
+    command: ["java", "-jar", "/app/flight.jar"]
+    environment:
+      DB_HOST: mysql
+      DB_USER: uav
+      DB_PASS: uav123
+    ports: ["8102:8102"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  maintenance:
+    image: uav-backend:1.0.0
+    build:
+      context: ../backend
+    container_name: uav-maintenance
+    command: ["java", "-jar", "/app/maintenance.jar"]
+    environment:
+      DB_HOST: mysql
+      DB_USER: uav
+      DB_PASS: uav123
+    ports: ["8103:8103"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  battery:
+    image: uav-backend:1.0.0
+    build:
+      context: ../backend
+    container_name: uav-battery
+    command: ["java", "-jar", "/app/battery.jar"]
+    environment:
+      DB_HOST: mysql
+      DB_USER: uav
+      DB_PASS: uav123
+    ports: ["8104:8104"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  inventory:
+    image: uav-backend:1.0.0
+    build:
+      context: ../backend
+    container_name: uav-inventory
+    command: ["java", "-jar", "/app/inventory.jar"]
+    environment:
+      DB_HOST: mysql
+      DB_USER: uav
+      DB_PASS: uav123
+    ports: ["8105:8105"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  cost:
+    image: uav-backend:1.0.0
+    build:
+      context: ../backend
+    container_name: uav-cost
+    command: ["java", "-jar", "/app/cost.jar"]
+    environment:
+      DB_HOST: mysql
+      DB_USER: uav
+      DB_PASS: uav123
+    ports: ["8106:8106"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ======================= 认证授权微服务（注册/登录/JWT/用户管理） =======================
+  auth:
+    image: uav-backend:1.0.0
+    build:
+      context: ../backend
+    container_name: uav-auth
+    command: ["java", "-jar", "/app/auth.jar"]
+    environment:
+      DB_HOST: mysql
+      DB_USER: uav
+      DB_PASS: uav123
+      # 生产环境请替换为随机长密钥
+      JWT_SECRET: uav-platform-jwt-secret-key-2026-change-me-in-production
+      JWT_TTL: "480"
+    ports: ["8107:8107"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ======================= Vue 前端 + nginx 网关（统一入口，反代 7 个微服务） =======================
+  frontend:
+    image: uav-frontend:1.0.0
+    build:
+      context: ../frontend
+    container_name: uav-frontend
+    ports: ["3000:80"]
+    depends_on: [auth, archive, flight, maintenance, battery, inventory, cost]
+    # nginx 启动失败（如上游短暂解析不到）时自动重试，避免 3000 端口无服务
+    restart: unless-stopped
+
+volumes:
+  mysql-data:

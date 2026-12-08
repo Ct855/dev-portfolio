@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unity Copilot</title>
+<!-- 独立窗口在任务栏上取的是 favicon，没有它就显示浏览器的默认图标 -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23161a24'/%3E%3Cpath d='M32 12 51 22v20L32 52 13 42V22z' fill='none' stroke='%23eef2ff' stroke-width='3.4' stroke-linejoin='round'/%3E%3Cpath d='M13 22l19 10 19-10M32 32v20' fill='none' stroke='%23eef2ff' stroke-width='3.4' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='6.2' fill='%235b8cff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z"/>
+        <path d="M12 12 3 7.5M12 12l9-4.5M12 12v9"/>
+      </svg>
+    </div>
+    <span class="brand-name">Unity Copilot</span>
+  </div>
+
+  <div class="proj-slot" id="projSlot">
+    <button class="chip chip-btn" id="btnProj">
+      <span class="dot" id="projDot"></span>
+      <span id="projName">未选择项目</span>
+    </button>
+  </div>
+
+  <div class="top-actions">
+    <div class="status-inline" id="statusInline">
+      <span class="dot gray" id="unityDot"></span><span id="unityText">Unity 未打开</span>
+    </div>
+    <div class="status-inline" id="bridgeInline" title="桥接脚本状态">
+      <span class="dot gray" id="bridgeDot"></span><span id="bridgeText">无桥接</span>
+    </div>
+    <button class="icon-btn" id="btnPause" title="暂停观察">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+    </button>
+    <button class="btn btn-ghost btn-sm" id="btnCode" title="打开代码编辑器">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 6-5 6 5 6M16 6l5 6-5 6"/></svg>
+      写代码
+    </button>
+    <button class="icon-btn" id="btnSettings" title="设置">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.61.66 1.06 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+      </svg>
+    </button>
+    <button class="icon-btn" id="btnQuit" title="退出 Unity Copilot">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+        <path d="M12 3.5v8"/>
+        <path d="M7.2 6.6a7 7 0 1 0 9.6 0"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<div class="setup-banner" id="setupBanner">
+  <span class="sb-icon">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+  </span>
+  <span id="sbText">还没配置模型 Key，我现在只能看不能想</span>
+  <button class="btn btn-sm" id="btnGoSettings">去设置</button>
+</div>
+
+<main class="layout">
+
+  <!-- 左栏 -->
+  <aside class="left">
+    <section class="panel preview-panel">
+      <div class="panel-head">
+        <span class="panel-title">实时画面</span>
+        <span class="panel-sub" id="shotInfo">—</span>
+      </div>
+      <div class="preview-wrap" id="previewWrap">
+        <img id="preview" alt="编辑器画面" draggable="false">
+        <div class="preview-empty" id="previewEmpty">
+          <div class="pe-icon">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/>
+              <circle cx="12" cy="12" r="3.2"/>
+            </svg>
+          </div>
+          <p id="peText">等待 Unity 窗口</p>
+          <button class="btn btn-ghost btn-sm" id="btnShotFull">改为全屏截图</button>
+        </div>
+      </div>
+      <div class="preview-foot">
+        <label class="seg">
+          <input type="radio" name="capmode" value="window" checked>
+          <span>Unity 窗口</span>
+        </label>
+        <label class="seg">
+          <input type="radio" name="capmode" value="fullscreen">
+          <span>整个屏幕</span>
+        </label>
+        <button class="btn btn-ghost btn-sm pf-action" id="btnFocusUnity"
+                title="把 Unity 编辑器窗口还原并提到前台">显示 Unity</button>
+        <button class="btn btn-ghost btn-sm pf-action" id="btnOpenScene"
+                title="场景变成空白时，重新打开项目的场景文件">恢复场景</button>
+      </div>
+    </section>
+
+    <section class="panel ctx-panel">
+      <div class="panel-head">
+        <span class="panel-title">当前上下文</span>
+        <span class="panel-sub" id="ctxTime"></span>
+      </div>
+      <div class="ctx-body" id="ctxBody">
+        <p class="empty-hint">选择项目后显示</p>
+      </div>
+    </section>
+  </aside>
+
+  <!-- 右栏 -->
+  <section class="right">
+    <div class="feed-head">
+      <div class="feed-title">
+        <h2>建议</h2>
+        <span class="count" id="feedCount"></span>
+      </div>
+      <div class="feed-actions">
+        <button class="btn btn-ghost btn-sm" id="btnCheck">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11A8 8 0 1 0 12 20M20 5v6h-6"/></svg>
+          现在看看
+        </button>
+      </div>
+    </div>
+
+    <div class="feed" id="feed">
+      <div class="feed-empty" id="feedEmpty">
+        <div class="fe-badge">就绪</div>
+        <h3>我会在你写代码时安静地看着</h3>
+        <p>保存脚本、进入 Play、出现编译错误时自动给出建议。没有问题的时候我什么都不说。</p>
+        <button class="btn btn-primary btn-sm" id="btnFirstCheck">立刻检查一次</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 输入区 -->
+<footer class="composer">
+  <div class="composer-inner">
+    <label class="chk" title="把当前编辑器画面一起发给模型">
+      <input type="checkbox" id="withShot" checked>
+      <span class="chk-box"></span>
+      <span class="chk-label">带截图</span>
+    </label>
+    <input type="text" id="question" placeholder="问点什么，或者直接按回车让我看一眼…" autocomplete="off">
+    <button class="btn btn-primary" id="btnSend">
+      发送
+      <kbd>⏎</kbd>
+    </button>
+  </div>
+</footer>
+
+<!-- 设置抽屉 -->
+<div class="drawer-mask" id="mask"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h2>设置</h2>
+    <button class="icon-btn" id="btnCloseDrawer">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer-body">
+    <div class="field-group">
+      <h3>项目认知</h3>
+      <p class="field-note">AI 每次分析前都会先读这段。写下你的设计意图，它就不会把你刻意的做法当成 bug。
+      建议卡片上点「这是设计」也会自动往这里加一条。</p>
+      <label class="field">
+        <span>项目说明</span>
+        <textarea id="cfgBriefIntro" rows="4" placeholder="例：2D 横版动作游戏，玩家用四种剑技能战斗。我写的是原型代码，优先保手感，不用建议我重构或引入框架。"></textarea>
+      </label>
+      <div class="brief-list" id="briefRules"></div>
+      <div class="brief-add">
+        <input type="text" id="newRule" placeholder="例：冲刺时能穿过敌人，是故意的">
+        <button class="btn btn-ghost btn-sm" id="btnAddRule">添加</button>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-ghost btn-sm" id="btnSaveBrief">保存项目认知</button>
+      </div>
+      <p class="field-note" id="briefPath"></p>
+    </div>
+
+    <div class="field-group">
+      <h3>模型</h3>
+      <label class="field">
+        <span>服务地址</span>
+        <input type="text" id="cfgBase" placeholder="https://api.deepseek.com">
+        <em>OpenAI 兼容端点，填到 /v1 之前或完整 chat/completions 都行</em>
+      </label>
+      <label class="field">
+        <span>API Key</span>
+        <input type="password" id="cfgKey" placeholder="sk-...">
+        <em id="keyHint">仅保存在本机 config.json</em>
+      </label>
+      <label class="field">
+        <span>模型</span>
+        <input type="text" id="cfgModel" list="modelList" placeholder="deepseek-flash">
+        <em>deepseek-flash 同时负责推理、写建议和看图，一个模型够用</em>
+      </label>
+      <label class="field">
+        <span>视觉模型（可选）</span>
+        <input type="text" id="cfgVision" list="modelList" placeholder="留空 = 用上面的模型看图">
+        <em id="visionHint">留空即可。只有想用别家模型单独看图时才需要填</em>
+      </label>
+      <datalist id="modelList"></datalist>
+      <div class="row-actions">
+        <button class="btn btn-ghost btn-sm" id="btnFetchModels">拉取模型列表</button>
+        <button class="btn btn-ghost btn-sm" id="btnTestAI">测试连接</button>
+      </div>
+      <p class="test-result" id="testResult"></p>
+    </div>
+
+    <div class="field-group">
+      <h3>观察方式</h3>
+      <label class="field">
+        <span>自动巡检间隔</span>
+        <div class="range-row">
+          <input type="range" id="cfgInterval" min="0" max="120" step="5">
+          <span class="range-val" id="intervalVal">30 秒</span>
+        </div>
+        <em>0 = 只在事件触发时检查（推荐，省额度）</em>
+      </label>
+      <label class="switch-row"><input type="checkbox" id="trgAuto"><span class="sw"></span><span>允许自动分析</span></label>
+      <label class="switch-row"><input type="checkbox" id="trgScript"><span class="sw"></span><span>脚本保存时</span></label>
+      <label class="switch-row"><input type="checkbox" id="trgPlay"><span class="sw"></span><span>进入 / 退出 Play 模式时</span></label>
+      <label class="switch-row"><input type="checkbox" id="trgError"><span class="sw"></span><span>出现编译错误时</span></label>
+    </div>
+
+    <div class="field-group">
+      <h3>项目</h3>
+      <label class="field">
+        <span>Unity 项目路径</span>
+        <input type="text" id="cfgProject" placeholder="D:\MyGame">
+      </label>
+      <label class="field">
+        <span>Unity 编辑器</span>
+        <input type="text" id="cfgEditor" placeholder="自动匹配">
+      </label>
+      <label class="switch-row"><input type="checkbox" id="cfgAutoLaunch"><span class="sw"></span><span>启动时自动打开 Unity 和项目</span></label>
+      <div class="row-actions">
+        <button class="btn btn-ghost btn-sm" id="btnInstallBridge">安装桥接脚本</button>
+        <button class="btn btn-ghost btn-sm" id="btnOpenProject">打开项目文件夹</button>
+      </div>
+      <p class="field-note">桥接脚本是项目里一个 Editor 脚本，用来告诉本应用"当前场景、选中对象、是否在 Play、控制台报了什么"。不装也能用，但建议很少会不准。</p>
+    </div>
+
+    <div class="field-group">
+      <h3>隐私</h3>
+      <p class="field-note">截图只截 Unity 编辑器窗口（你切到「整个屏幕」才会截全屏），
+      连同项目上下文一起发给你配置的模型服务。图片不上传到任何其他地方，也不落盘。</p>
+    </div>
+  </div>
+
+  <div class="drawer-foot">
+    <button class="btn btn-primary btn-block" id="btnSaveCfg">保存</button>
+  </div>
+</aside>
+
+<!-- 代码编辑器 -->
+<section class="coder" id="coder" hidden>
+  <div class="coder-head">
+    <button class="icon-btn" id="btnCloseCoder" title="关闭（Ctrl+Esc）">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="coder-path" id="coderPath">未打开文件</div>
+    <span class="coder-dirty" id="coderDirty" hidden>未保存</span>
+    <div class="coder-actions">
+      <button class="btn btn-ghost btn-sm" id="btnUndoAi" hidden
+              title="还原 AI 上一次应用到编辑器的改动">撤销 AI 改动</button>
+      <button class="btn btn-ghost btn-sm" id="btnNewFile" title="在 Assets 下新建脚本">新建</button>
+      <button class="btn btn-ai btn-sm" id="btnAiEdit"
+              title="让 AI 改选中的代码（Ctrl K）">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>
+        </svg>
+        AI 改
+      </button>
+      <button class="btn btn-primary btn-sm" id="btnSaveFile">保存 <kbd>Ctrl S</kbd></button>
+    </div>
+  </div>
+  <div class="coder-body">
+    <aside class="coder-tree">
+      <div class="coder-search">
+        <input type="text" id="fileFilter" placeholder="筛选文件…" autocomplete="off">
+      </div>
+      <div class="tree-list" id="treeList"></div>
+    </aside>
+    <div class="coder-main">
+      <div class="code-wrap" id="codeWrap">
+        <pre class="gutter" id="gutter" aria-hidden="true"></pre>
+        <textarea id="codeArea" spellcheck="false" wrap="off"
+                  placeholder="从左边挑一个文件，或者点「新建」"></textarea>
+        <div class="code-empty" id="codeEmpty">
+          <p>左边选个脚本开始改</p>
+          <p class="sub">改完 Ctrl+S 保存，Unity 会自动重新编译</p>
+        </div>
+
+        <!-- AI 改写：浮在代码下方，改完先在 diff 上确认，点应用才落到编辑器里 -->
+        <div class="ai-edit" id="aiEdit" hidden>
+          <div class="ae-bar">
+            <span class="ae-scope" id="aeScope">选中 0 行</span>
+            <input type="text" id="aeInput" autocomplete="off" spellcheck="false"
+                   placeholder="要它怎么改？例如：给冲刺加 0.6 秒冷却，连按不叠加">
+            <button class="btn btn-ai btn-sm" id="aeRun">生成</button>
+            <button class="btn btn-ghost btn-sm" id="aeCancel">取消</button>
+          </div>
+          <div class="ae-result" id="aeResult" hidden>
+            <div class="ae-head">
+              <span class="ae-meta" id="aeMeta">—</span>
+              <span class="spacer"></span>
+              <button class="btn btn-ghost btn-sm" id="aeDiscard">丢弃</button>
+              <button class="btn btn-ghost btn-sm" id="aeRetry">再来一次</button>
+              <button class="btn btn-primary btn-sm" id="aeApply">应用到编辑器 <kbd>Ctrl ↵</kbd></button>
+            </div>
+            <div class="ae-diff" id="aeDiff"></div>
+          </div>
+        </div>
+      </div>
+      <div class="code-foot">
+        <span id="codeInfo">—</span>
+        <span class="spacer"></span>
+        <span id="codePos">行 1，列 1</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="toast-wrap" id="toastWrap"></div>
+<div class="lightbox" id="lightbox"><img id="lbImg" alt=""></div>
+
+<!-- 首次引导 -->
+<div class="onboard" id="onboard">
+  <div class="onboard-card">
+    <div class="onb-logo">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z"/><path d="M12 12 3 7.5M12 12l9-4.5M12 12v9"/>
+      </svg>
+    </div>
+    <h1>Unity Copilot</h1>
+    <p class="onb-sub">一个看着你写代码、在出问题前提醒你的搭子</p>
+
+    <div class="onb-step" id="onbStep1">
+      <h3>1 / 2　选一个 Unity 项目</h3>
+      <div class="path-row">
+        <input type="text" id="onbPath" placeholder="D:\MyGame">
+        <button class="btn btn-ghost btn-sm" id="onbBrowse">检查</button>
+      </div>
+      <p class="onb-hint" id="onbProjHint">填项目根目录（含 ProjectSettings 的那个）</p>
+    </div>
+
+    <div class="onb-step" id="onbStep2">
+      <h3>2 / 2　填入模型 Key</h3>
+      <div class="path-row">
+        <input type="password" id="onbKey" placeholder="sk-...">
+      </div>
+      <p class="onb-hint">
+        默认走 DeepSeek（<code>api.deepseek.com</code>）。也可以换成任何 OpenAI 兼容服务。
+        <br>Key 只存在本机 <code>config.json</code>，不会发到别处。
+      </p>
+    </div>
+
+    <button class="btn btn-primary btn-lg btn-block" id="onbStart">开始</button>
+    <button class="onb-skip" id="onbSkip">先不设置，直接看看界面</button>
+    <p class="onb-foot">稍后可以在右上角设置里改</p>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
